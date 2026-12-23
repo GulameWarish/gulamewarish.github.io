@@ -120,7 +120,7 @@ export default function CoreView({ onNavigate, ambientOn }) {
           {/* 4 Spatial Telemetry Pills */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
             {[
-              { label: 'Production', val: '2+ Sites', icon: Briefcase, view: 'shukla' },
+              { label: 'Production', val: '4+ Sites', icon: Briefcase, view: 'shukla' },
               { label: 'LeetCode', val: '250+ DSA', icon: Trophy, view: 'matrix' },
               { label: 'Open Source', val: '@gwui', icon: Package, view: 'labs' },
               { label: 'MCA 2026', val: '81.1%', icon: GraduationCap, view: 'archive' },

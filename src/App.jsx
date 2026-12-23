@@ -151,6 +151,7 @@ export default function App() {
           <div className="vision-glass pointer-events-auto px-3.5 py-1.5 rounded-full flex items-center gap-2.5 text-xs font-mono">
             <span className={`w-2 h-2 rounded-full ${theme.dot} animate-pulse`} />
             <span className="font-semibold text-white">GW.OS</span>
+            <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-cyan-300">v0.1β</span>
             <span className="hidden sm:inline text-slate-400">·</span>
             <span className="hidden sm:inline text-slate-300">Gulame Warish</span>
           </div>

@@ -7,13 +7,13 @@ export const PROFILE = {
   name: 'Gulame Warish',
   role: 'Software Engineer',
   headline: 'Full-Stack Architect & MERN Systems Engineer',
-  location: 'Sitamarhi, Bihar, India',
+  location: 'Harpur Bhalha, Sitamarhi, Bihar, India',
   phone: '+91-9525532562',
   email: 'gulamewarish777@gmail.com',
   npmPackage: '@gulamewarish/gwui',
   availability: 'Available Immediately · Software Engineer / Full-Stack',
   summary:
-    'Software Engineer at Shukla Enterprises and MCA (2026) graduate who architects production web systems, published npm component libraries (@gulamewarish/gwui), and full-stack MERN applications with payment gateways, JWT security, and 250+ LeetCode problem-solving rigor.',
+    'Software Engineer at Shukla Enterprises and MCA (2026) graduate who architects production web systems (roboticductcleaning.com, vrfhomes.com, keralamaircon.com, coolsaga.in), published npm component libraries (@gulamewarish/gwui), and full-stack MERN applications with payment gateways, JWT security, and 250+ LeetCode rigor.',
   socials: {
     github: 'https://github.com/gulamewarish',
     linkedin: 'https://linkedin.com/in/gulamewarish',
@@ -27,7 +27,7 @@ export const PROFILE = {
     vintage: portraitVintage,
   },
   stats: [
-    { label: 'Production Sites', value: '2+ Live', sub: 'Shukla Enterprises' },
+    { label: 'Production Sites', value: '4+ Live', sub: 'Shukla Enterprises' },
     { label: 'LeetCode Solved', value: '250+', sub: 'Graphs, Trees, PBDS' },
     { label: 'Open Source', value: 'npm', sub: '@gulamewarish/gwui' },
     { label: 'MCA Score', value: '81.1%', sub: 'LNCT Bhopal (2026)' },
@@ -67,6 +67,24 @@ export const EXPERIENCE = [
           'Commercial & residential VRF air-conditioning solutions platform engineered for fast load times, clear technical service presentation, and seamless client inquiries.',
         stack: ['Full-Stack Web', 'Glass/Modern UI', 'Mobile-First', 'Production Ops'],
         accent: 'from-emerald-400 to-cyan-500',
+      },
+      {
+        name: 'keralamaircon.com',
+        url: 'https://keralamaircon.com',
+        tagline: 'Regional HVAC & Air Conditioning Engineering Portal',
+        description:
+          'Full-featured HVAC & air-conditioning service platform for Kerala, built for high-speed mobile performance, structured service discovery, and direct customer booking inquiries.',
+        stack: ['React / Modern Web', 'Responsive UI', 'Technical SEO', 'Lead Capture'],
+        accent: 'from-violet-400 to-indigo-500',
+      },
+      {
+        name: 'coolsaga.in',
+        url: 'https://coolsaga.in',
+        tagline: 'Cooling & Climate Solutions Brand Platform',
+        description:
+          'Modern climate & cooling solutions web application engineered with conversion-focused UX, fast asset delivery, and scalable component architecture.',
+        stack: ['Full-Stack Web', 'Modern UI/UX', 'SEO Optimized', 'Production Hosting'],
+        accent: 'from-amber-400 to-orange-500',
       },
     ],
   },

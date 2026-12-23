@@ -34,7 +34,7 @@ export default function ShuklaView() {
             </h2>
           </div>
 
-          <div className="flex gap-2 p-1.5 rounded-2xl glass-pill self-start">
+          <div className="flex flex-wrap gap-1.5 p-1.5 rounded-2xl glass-pill self-start">
             {exp.deployments.map((dep, idx) => (
               <button
                 key={dep.name}
@@ -183,7 +183,8 @@ export default function ShuklaView() {
             </div>
 
             <div className="p-4 rounded-2xl bg-white/5 border border-white/10 text-xs font-mono text-slate-300">
-              <span className="text-cyan-300">DEPLOYED DOMAINS:</span> roboticductcleaning.com · vrfhomes.com
+              <span className="text-cyan-300">DEPLOYED DOMAINS:</span>{' '}
+              {exp.deployments.map((d) => d.name).join(' · ')}
             </div>
           </div>
         </div>

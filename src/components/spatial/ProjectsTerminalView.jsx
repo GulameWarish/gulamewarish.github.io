@@ -1,59 +1,139 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, Layers, Terminal as TerminalIcon } from 'lucide-react';
-import { PROJECTS } from '../../data/portfolioData';
+import { EXPERIENCE, PROFILE, PROJECTS } from '../../data/portfolioData';
 import { soundEngine } from '../../utils/soundEngine';
 
+const ALL_DEPLOYMENTS = EXPERIENCE.flatMap((exp) => exp.deployments || []);
+
 const INITIAL_LOGS = [
-  'GW.OS Terminal — Type "help" for commands.',
-  'Tip: Try "ls", "cat zenui", "cat padhai", "cat padly", or "shukla".',
+  'GW.OS Smart CLI v0.1-beta — Auto-synced with portfolioData.js',
+  'Ask about ANY project or site (e.g. "ls", "zenui", "keralamaircon", "coolsaga me kya use hua", "stack mongodb").',
 ];
+
+function findMatchingItem(query) {
+  const q = query.toLowerCase();
+
+  // Check full-stack projects
+  const matchedProject = PROJECTS.find((p) => {
+    const tokens = [p.id, p.title, p.badge || '']
+      .join(' ')
+      .toLowerCase()
+      .split(/[\s\-_@/:]+/)
+      .filter((t) => t.length > 2);
+    return (
+      q.includes(p.id.toLowerCase()) ||
+      q.includes(p.title.toLowerCase()) ||
+      tokens.some((t) => q.includes(t))
+    );
+  });
+  if (matchedProject) return { type: 'project', item: matchedProject };
+
+  // Check Shukla Enterprises live deployments
+  const matchedSite = ALL_DEPLOYMENTS.find((d) => {
+    const base = d.name.toLowerCase().replace(/\.(com|in|org|io)$/, '');
+    return q.includes(d.name.toLowerCase()) || q.includes(base);
+  });
+  if (matchedSite) return { type: 'site', item: matchedSite };
+
+  return null;
+}
 
 export default function ProjectsTerminalView({ onSelectProject }) {
   const [logs, setLogs] = useState(INITIAL_LOGS);
   const [input, setInput] = useState('');
 
   const runCommand = (raw) => {
-    const cmd = raw.trim().toLowerCase();
+    const trimmed = raw.trim();
+    const cmd = trimmed.toLowerCase();
     if (!cmd) return;
 
-    const next = [...logs, `$ ${raw}`];
+    const next = [...logs, `$ ${trimmed}`];
+
+    if (cmd === 'clear') {
+      setLogs(INITIAL_LOGS);
+      return;
+    }
 
     if (cmd === 'help') {
       next.push(
-        'Commands: ls | cat zenui | cat padhai | cat padly | shukla | whoami | clear'
+        'Commands: ls | shukla | whoami | clear | <project/site name> | stack <tech>'
       );
-    } else if (cmd === 'ls') {
-      next.push('zenui/  padhai-buddy/  padly/  shukla-enterprises/');
-    } else if (cmd === 'cat zenui') {
       next.push(
-        'ZenUI: Published npm React library (@gulamewarish/gwui) + Sandpack/React Live + Razorpay + JWT.'
+        `Indexed Projects (${PROJECTS.length}): ${PROJECTS.map((p) => p.title).join(', ')}`
       );
-    } else if (cmd === 'cat padhai') {
       next.push(
-        'Padhai Buddy: Digital study platform with React Markdown, Mermaid, Recharts, Stripe & PDFKit.'
+        `Indexed Live Sites (${ALL_DEPLOYMENTS.length}): ${ALL_DEPLOYMENTS.map((d) => d.name).join(', ')}`
       );
-    } else if (cmd === 'cat padly') {
+    } else if (cmd === 'ls' || cmd === 'projects' || cmd === 'list') {
       next.push(
-        'Padly: Zero-loss synchronized digital notes app with React, Express, MongoDB & autosave.'
+        `Projects (${PROJECTS.length}): ${PROJECTS.map((p) => `${p.id}/ (${p.title})`).join('  ')}`
       );
-    } else if (cmd === 'shukla') {
       next.push(
-        'Shukla Enterprises (Software Engineer): Shipped roboticductcleaning.com & vrfhomes.com.'
+        `Shukla Ent. Sites (${ALL_DEPLOYMENTS.length}): ${ALL_DEPLOYMENTS.map((d) => d.name).join('  ')}`
       );
-    } else if (cmd === 'whoami') {
+    } else if (cmd === 'shukla' || cmd.includes('shukla enterprises')) {
+      const exp = EXPERIENCE[0];
+      next.push(`${exp.company} — ${exp.role}: ${exp.summary}`);
       next.push(
-        'Gulame Warish — Software Engineer | MCA 2026 (81.1%) | 250+ LeetCode | @gulamewarish/gwui.'
+        `Live Deployments (${ALL_DEPLOYMENTS.length}): ${ALL_DEPLOYMENTS.map((d) => d.name).join(' · ')}`
       );
-    } else if (cmd === 'clear') {
-      setLogs(INITIAL_LOGS);
-      return;
+    } else if (cmd === 'whoami' || cmd === 'about') {
+      next.push(
+        `${PROFILE.name} — ${PROFILE.role} (${PROFILE.location}). ${PROFILE.summary}`
+      );
+    } else if (cmd.startsWith('stack ') || cmd.startsWith('tech ')) {
+      const tech = cmd.replace(/^(stack|tech)\s+/, '').trim();
+      const matchedP = PROJECTS.filter((p) =>
+        p.stack.some((s) => s.toLowerCase().includes(tech))
+      );
+      const matchedS = ALL_DEPLOYMENTS.filter((d) =>
+        d.stack.some((s) => s.toLowerCase().includes(tech))
+      );
+      if (matchedP.length === 0 && matchedS.length === 0) {
+        const direct = findMatchingItem(tech);
+        if (direct?.type === 'project') {
+          next.push(`${direct.item.title} Stack: ${direct.item.stack.join(', ')}`);
+        } else if (direct?.type === 'site') {
+          next.push(`${direct.item.name} Stack: ${direct.item.stack.join(', ')}`);
+        } else {
+          next.push(`No projects or sites matched tech "${tech}".`);
+        }
+      } else {
+        if (matchedP.length) {
+          next.push(`Projects using "${tech}": ${matchedP.map((p) => p.title).join(', ')}`);
+        }
+        if (matchedS.length) {
+          next.push(`Live Sites using "${tech}": ${matchedS.map((d) => d.name).join(', ')}`);
+        }
+      }
     } else {
-      next.push(`Command not found: "${cmd}". Type "help".`);
+      // Dynamic smart match for ANY current or future project / website
+      const match = findMatchingItem(cmd);
+      if (match?.type === 'project') {
+        const p = match.item;
+        next.push(`[${p.title}] ${p.subtitle} (${p.period})`);
+        next.push(`Summary: ${p.summary}`);
+        next.push(`Tech Used: ${p.stack.join(', ')}`);
+        if (p.architecture) {
+          next.push(
+            `Architecture → FE: ${p.architecture.frontend} | BE: ${p.architecture.backend} | DB: ${p.architecture.database}`
+          );
+        }
+      } else if (match?.type === 'site') {
+        const d = match.item;
+        next.push(`[${d.name}] ${d.tagline} (${d.url})`);
+        next.push(`Details: ${d.description}`);
+        next.push(`Tech Used: ${d.stack.join(', ')}`);
+      } else {
+        next.push(
+          `No match for "${trimmed}". Type "ls" to see all ${PROJECTS.length} projects & ${ALL_DEPLOYMENTS.length} live sites, or "help".`
+        );
+      }
     }
 
     soundEngine.playSuccess();
-    setLogs(next.slice(-10));
+    setLogs(next.slice(-14));
   };
 
   const handleSubmit = (e) => {
@@ -74,7 +154,7 @@ export default function ProjectsTerminalView({ onSelectProject }) {
           </h2>
         </div>
 
-        {/* 3 Project Glass Cards */}
+        {/* Project Glass Cards (Auto-renders all projects from portfolioData.js) */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {PROJECTS.map((project, idx) => (
             <motion.div
@@ -118,15 +198,15 @@ export default function ProjectsTerminalView({ onSelectProject }) {
           ))}
         </div>
 
-        {/* Interactive Glass Terminal */}
+        {/* Interactive Dynamic Glass Terminal */}
         <div className="vision-glass rounded-3xl overflow-hidden">
-          <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between bg-white/[0.03]">
+          <div className="px-4 py-2.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 bg-white/[0.03]">
             <div className="flex items-center gap-2 text-xs font-mono text-cyan-300">
               <TerminalIcon className="w-3.5 h-3.5" />
               <span>warish@gw-os:~/projects</span>
             </div>
-            <div className="flex gap-1.5">
-              {['ls', 'cat zenui', 'shukla'].map((quick) => (
+            <div className="flex flex-wrap gap-1.5">
+              {['ls', 'zenui', 'keralamaircon', 'coolsaga', 'shukla'].map((quick) => (
                 <button
                   key={quick}
                   onClick={() => runCommand(quick)}
@@ -138,7 +218,7 @@ export default function ProjectsTerminalView({ onSelectProject }) {
             </div>
           </div>
 
-          <div className="p-4 font-mono text-xs space-y-1.5 max-h-40 overflow-y-auto">
+          <div className="p-4 font-mono text-xs space-y-1.5 max-h-48 overflow-y-auto">
             {logs.map((line, i) => (
               <p
                 key={i}
@@ -166,7 +246,7 @@ export default function ProjectsTerminalView({ onSelectProject }) {
                 soundEngine.playKey();
                 setInput(e.target.value);
               }}
-              placeholder='Type "help" or "cat zenui" and press Enter...'
+              placeholder='Ask about any project or site (e.g. "coolsaga me kya use hua", "cat zenui", "ls")...'
               className="w-full bg-transparent font-mono text-xs text-white placeholder-slate-500 focus:outline-none"
             />
           </form>

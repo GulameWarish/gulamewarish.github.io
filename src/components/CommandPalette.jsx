@@ -9,7 +9,7 @@ import {
   Terminal,
   X,
 } from 'lucide-react';
-import { PROFILE } from '../data/portfolioData';
+import { EXPERIENCE, PROFILE } from '../data/portfolioData';
 import { soundEngine } from '../utils/soundEngine';
 
 export default function CommandPalette({
@@ -77,26 +77,18 @@ export default function CommandPalette({
         onClose();
       },
     },
-    {
-      id: 'robotic',
-      label: 'Open roboticductcleaning.com',
-      hint: 'Live Site',
-      icon: ExternalLink,
-      run: () => {
-        window.open('https://roboticductcleaning.com', '_blank', 'noopener,noreferrer');
-        onClose();
-      },
-    },
-    {
-      id: 'vrf',
-      label: 'Open vrfhomes.com',
-      hint: 'Live Site',
-      icon: ExternalLink,
-      run: () => {
-        window.open('https://vrfhomes.com', '_blank', 'noopener,noreferrer');
-        onClose();
-      },
-    },
+    ...EXPERIENCE.flatMap((exp) =>
+      exp.deployments.map((site) => ({
+        id: site.name,
+        label: `Open ${site.name}`,
+        hint: 'Live Site',
+        icon: ExternalLink,
+        run: () => {
+          window.open(site.url, '_blank', 'noopener,noreferrer');
+          onClose();
+        },
+      }))
+    ),
     {
       id: 'npm',
       label: 'Copy npm i @gulamewarish/gwui',
